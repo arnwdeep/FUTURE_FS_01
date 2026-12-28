@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Storefront Demo — Task 2</title><meta name="description" content="E-commerce storefront demo with cart and demo checkout."><style>*{box-sizing:border-box}body{font-family:system-ui;margin:0;background:#fafafa;color:#111}header,main{max-width:1000px;margin:auto;padding:24px 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}.card{background:#fff;border:1px solid #ddd;border-radius:16px;padding:16px}button{background:#111;color:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer}input{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px}.note{background:#fff8cc;padding:12px;border-radius:12px}</style></head><body>
+<header><h1>Storefront</h1><p class="note">Demo store — checkout is simulated, no real payment is processed.</p></header>
+<main><section class="grid" id="products"></section>
+<section><h2>Cart</h2><ul id="cart"></ul><p><strong>Total: ₹<span id="total">0</span></strong></p>
+<form id="checkout"><h2>Checkout (demo)</h2><input required placeholder="Full name" autocomplete="name"><input required type="email" placeholder="Email" autocomplete="email"><input required placeholder="Address" autocomplete="street-address"><button>Place demo order</button><p id="msg" role="status"></p></form></section></main>
+<script>
+const products=[{id:1,name:"Notebook",price:299},{id:2,name:"T-Shirt",price:799},{id:3,name:"Mug",price:449},{id:4,name:"Backpack",price:1499}];
+const cart=new Map();
+const fmt=n=>n.toLocaleString("en-IN");
+function render(){document.getElementById("products").innerHTML=products.map(p=>`<article class="card"><h3>${p.name}</h3><p>₹${fmt(p.price)}</p><button onclick="add(${p.id})">Add to cart</button></article>`).join("");
+let total=0,items="";for(const[id,qty]of cart){const p=products.find(x=>x.id===id);total+=p.price*qty;items+=`<li>${p.name} × ${qty} — ₹${fmt(p.price*qty)} <button onclick="removeItem(${id})">Remove</button></li>`}
+document.getElementById("cart").innerHTML=items||"<li>Cart is empty</li>";document.getElementById("total").textContent=fmt(total);}
+function add(id){cart.set(id,(cart.get(id)||0)+1);render()}
+function removeItem(id){cart.delete(id);render()}
+document.getElementById("checkout").addEventListener("submit",e=>{e.preventDefault();document.getElementById("msg").textContent=cart.size?"Demo order placed. No payment was taken.":"Add an item first.";if(cart.size){cart.clear();render()}});
+render();
+</script></body></html>
